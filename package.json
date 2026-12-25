@@ -1,0 +1,47 @@
+{
+  "name": "t3chess",
+  "version": "0.1.0",
+  "description": "On-demand CLI bridge connecting your local T3 Code to T3 Code Chess Arena.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "t3chess": "./dist/cli.mjs"
+  },
+  "files": [
+    "dist/cli.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "keywords": [
+    "t3",
+    "t3-code",
+    "chess",
+    "ai",
+    "cli",
+    "bridge"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nastyaone/t3chess.git"
+  },
+  "scripts": {
+    "build": "bun build src/index.ts --outfile dist/cli.mjs --target node --format esm --banner '#!/usr/bin/env node' && chmod +x dist/cli.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test test/",
+    "test:node": "bun run build && node dist/cli.mjs --help > /dev/null && node dist/cli.mjs --version",
+    "prepublishOnly": "bun run typecheck && bun run build && bun run test"
+  },
+  "dependencies": {
+    "chess.js": "1.4.0",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^22.15.0",
+    "@types/ws": "^8.18.1",
+    "typescript": "^5.8.3"
+  }
+}
