@@ -7090,10 +7090,20 @@ function mergeObservedThreadsWithBaseline(observed, baseline) {
     return aObs - bObs;
   });
 }
+function quoteWinCmdArg(arg) {
+  if (arg === "")
+    return '""';
+  if (!/[\s"&|<>^()%!]/.test(arg))
+    return arg;
+  const escaped = arg.replace(/(\\*)"/g, "$1$1\\\"").replace(/(\\+)$/, "$1$1");
+  return `"${escaped}"`;
+}
 function runProcess(command, args, options) {
   return new Promise((resolve, reject) => {
     const useShell = process.platform === "win32" && /\.(cmd|bat)$/i.test(command);
-    const child = spawn2(command, args, {
+    const spawnCmd = useShell ? quoteWinCmdArg(command) : command;
+    const spawnArgs = useShell ? args.map(quoteWinCmdArg) : args;
+    const child = spawn2(spawnCmd, spawnArgs, {
       cwd: options?.cwd,
       env: options?.env ?? process.env,
       shell: useShell,

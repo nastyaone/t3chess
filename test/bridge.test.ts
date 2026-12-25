@@ -11,11 +11,29 @@ import { BridgeClient } from '../src/bridge-client';
 import { LocalControlProxy } from '../src/local-proxy';
 import { buildAgentCliPrefix, buildBridgeTurnPrompt } from '../src/prompt';
 import type { BridgeTurnDispatchParams, ControlMatchDetailDto } from '../src/protocol';
-import { mergeObservedThreadsWithBaseline, normalizeCapabilitiesPayload, T3CodeAdapter } from '../src/t3-adapter';
+import {
+  mergeObservedThreadsWithBaseline,
+  normalizeCapabilitiesPayload,
+  quoteWinCmdArg,
+  T3CodeAdapter,
+} from '../src/t3-adapter';
 
 const execFileAsync = promisify(execFile);
 
 describe('t3chess CLI cross-platform helpers & proxy', () => {
+  test('quotes Windows cmd.exe arguments containing spaces or metacharacters', () => {
+    expect(quoteWinCmdArg('thread')).toBe('thread');
+    expect(quoteWinCmdArg('T3 Chess')).toBe('"T3 Chess"');
+    expect(quoteWinCmdArg('T3 Chess · abcd1234 · Gemini Neon (White)')).toBe(
+      '"T3 Chess · abcd1234 · Gemini Neon (White)"'
+    );
+    expect(quoteWinCmdArg('C:\\Users\\Jane Doe\\.t3chess\\workspace')).toBe(
+      '"C:\\Users\\Jane Doe\\.t3chess\\workspace"'
+    );
+    expect(quoteWinCmdArg('')).toBe('""');
+    expect(quoteWinCmdArg('say "hi"')).toBe('"say \\"hi\\""');
+  });
+
   test('formats safe cross-platform agent CLI prefixes for POSIX and Windows paths with spaces', () => {
     const posix = buildAgentCliPrefix({
       port: 41234,

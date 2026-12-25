@@ -170,6 +170,15 @@ export function mergeObservedThreadsWithBaseline(
   });
 }
 
+export function quoteWinCmdArg(arg: string): string {
+  if (arg === '') return '""';
+  // Quote arguments containing whitespace or cmd.exe metacharacters.
+  if (!/[\s"&|<>^()%!]/.test(arg)) return arg;
+  // Double-quote for cmd.exe / CRT parsing and double embedded backslashes before quotes.
+  const escaped = arg.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, '$1$1');
+  return `"${escaped}"`;
+}
+
 function runProcess(
   command: string,
   args: string[],
@@ -177,7 +186,9 @@ function runProcess(
 ): Promise<{ stdout: string; stderr: string }> {
   return new Promise((resolve, reject) => {
     const useShell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(command);
-    const child = spawn(command, args, {
+    const spawnCmd = useShell ? quoteWinCmdArg(command) : command;
+    const spawnArgs = useShell ? args.map(quoteWinCmdArg) : args;
+    const child = spawn(spawnCmd, spawnArgs, {
       cwd: options?.cwd,
       env: options?.env ?? process.env,
       shell: useShell,
